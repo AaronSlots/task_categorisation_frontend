@@ -1,0 +1,15 @@
+<Router AppAssembly="@typeof(Routes).Assembly" AdditionalAssemblies="AdditionalAssemblies">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <main class="page"><h1>Page not found</h1><a href="/">Return to the overview</a></main>
+    </NotFound>
+</Router>
+
+@code {
+    /// <summary>Assemblies of the hosting project that contribute pages, such as the web sign-in callback.</summary>
+    [Parameter]
+    public IEnumerable<System.Reflection.Assembly>? AdditionalAssemblies { get; set; }
+}

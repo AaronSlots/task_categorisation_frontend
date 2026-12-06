@@ -1,0 +1,105 @@
+@page "/"
+@using TaskCategorisation.Shared.Api
+@using TaskCategorisation.Shared.Auth
+@inject IAuthService Auth
+@inject TaskApiClient Api
+
+<PageTitle>Task Categorisation</PageTitle>
+
+<main class="page">
+    <header class="intro">
+        <p class="eyebrow">Task Categorisation</p>
+        <h1>Make space for what matters.</h1>
+        <p>Organise your tasks by urgency and importance, then plan your next steps.</p>
+    </header>
+
+    <section aria-labelledby="quadrant-heading">
+        <div class="section-heading">
+            <div>
+                <h2 id="quadrant-heading">Your four quadrants</h2>
+                <p>A simple way to decide where your attention goes.</p>
+            </div>
+            @if (userName is null)
+            {
+                <button type="button" @onclick="Auth.SignInAsync">Sign in</button>
+            }
+            else
+            {
+                <span class="badge">@userName</span>
+                <button type="button" @onclick="Auth.SignOutAsync">Sign out</button>
+            }
+        </div>
+        <div class="quadrants">
+            <article class="quadrant do">
+                <p class="category">Important · Urgent</p>
+                <h3>Do</h3>
+                <p>Focus on the things that need your attention now.</p>
+                @TaskList(true, true)
+            </article>
+            <article class="quadrant schedule">
+                <p class="category">Important · Not urgent</p>
+                <h3>Schedule</h3>
+                <p>Make time for meaningful work before it becomes urgent.</p>
+                @TaskList(false, true)
+            </article>
+            <article class="quadrant delegate">
+                <p class="category">Not important · Urgent</p>
+                <h3>Delegate</h3>
+                <p>Consider what someone else could help you with.</p>
+                @TaskList(true, false)
+            </article>
+            <article class="quadrant defer">
+                <p class="category">Not important · Not urgent</p>
+                <h3>Eliminate or defer</h3>
+                <p>Set aside distractions that don't serve your priorities.</p>
+                @TaskList(false, false)
+            </article>
+        </div>
+    </section>
+    @if (error is not null)
+    {
+        <aside class="notice" role="alert">@error</aside>
+    }
+    else if (userName is null)
+    {
+        <aside class="notice">Sign in with your Microsoft Entra account to see your tasks.</aside>
+    }
+</main>
+
+@code {
+    private string? userName;
+    private string? error;
+    private IReadOnlyList<TaskItem> tasks = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        userName = await Auth.GetUserNameAsync();
+        if (userName is null)
+        {
+            return;
+        }
+
+        try
+        {
+            tasks = await Api.GetTasksAsync(status: null);
+        }
+        catch (Exception ex)
+        {
+            error = $"Your tasks could not be loaded: {ex.Message}";
+        }
+    }
+
+    private RenderFragment TaskList(bool urgent, bool important) => __builder =>
+    {
+        var items = tasks.Where(t => t.IsUrgent == urgent && t.IsImportant == important && t.Status != "done").ToList();
+        if (items.Count > 0)
+        {
+            <ul>
+                @foreach (var task in items)
+                {
+                    <li>@task.Title</li>
+                }
+            </ul>
+        }
+    };
+}
