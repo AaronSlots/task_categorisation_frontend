@@ -17,4 +17,10 @@ public sealed record TaskRequest(
     string Title, bool IsUrgent, bool IsImportant, Guid? GoalId = null, string Status = "todo",
     DateTimeOffset? ScheduledAt = null, DateTimeOffset? DueAt = null, int? DurationMinutes = null, bool? AddToCalendar = null);
 
+public sealed record PlanLimits(string Plan, int? MaxRoles, int? MaxGoals, int? MaxTasks);
+
+public sealed record PlanUsage(int Roles, int Goals, int Tasks);
+
+public sealed record PlanInfo(PlanLimits Limits, PlanUsage Usage);
+
 public sealed record CalendarEvent(string Id, string? WebLink, DateTimeOffset Start, DateTimeOffset End, string? Subject);

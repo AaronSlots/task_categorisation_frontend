@@ -38,6 +38,9 @@ public sealed class TaskApiClient(HttpClient http)
     public Task<TaskItem?> GetTaskAsync(Guid id, bool syncCalendar = false, CancellationToken ct = default) =>
         http.GetFromJsonAsync<TaskItem>(WithQuery($"api/tasks/{id}", ("syncCalendar", syncCalendar ? "true" : null)), ct);
 
+    /// <summary>The caller's plan limits and usage. Creating beyond a limit returns 403.</summary>
+    public Task<PlanInfo?> GetPlanAsync(CancellationToken ct = default) => http.GetFromJsonAsync<PlanInfo>("api/me/plan", ct);
+
     public async Task<IReadOnlyList<CalendarEvent>> GetCalendarEventsAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default) =>
         await http.GetFromJsonAsync<List<CalendarEvent>>(
             WithQuery("api/calendar/events", ("from", from.ToString("o")), ("to", to.ToString("o"))), ct) ?? [];
