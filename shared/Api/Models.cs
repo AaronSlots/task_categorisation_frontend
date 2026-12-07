@@ -10,8 +10,11 @@ public sealed record GoalRequest(Guid RoleId, string Title, string Status = "act
 
 public sealed record TaskItem(
     Guid Id, Guid? GoalId, string Title, bool IsUrgent, bool IsImportant, string Status,
-    DateTimeOffset? ScheduledAt, DateTimeOffset? DueAt);
+    DateTimeOffset? ScheduledAt, DateTimeOffset? DueAt, int? DurationMinutes = null,
+    string? CalendarEventId = null, string? CalendarWebLink = null, string? CalendarSyncError = null);
 
 public sealed record TaskRequest(
     string Title, bool IsUrgent, bool IsImportant, Guid? GoalId = null, string Status = "todo",
-    DateTimeOffset? ScheduledAt = null, DateTimeOffset? DueAt = null);
+    DateTimeOffset? ScheduledAt = null, DateTimeOffset? DueAt = null, int? DurationMinutes = null, bool? AddToCalendar = null);
+
+public sealed record CalendarEvent(string Id, string? WebLink, DateTimeOffset Start, DateTimeOffset End, string? Subject);

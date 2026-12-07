@@ -28,12 +28,19 @@ public sealed class TaskApiClient(HttpClient http)
     public Task DeleteGoalAsync(Guid id, CancellationToken ct = default) => DeleteAsync($"api/goals/{id}", ct);
 
     public async Task<IReadOnlyList<TaskItem>> GetTasksAsync(
-        Guid? goalId = null, string? status = null, bool? isUrgent = null, bool? isImportant = null, CancellationToken ct = default) =>
+        Guid? goalId = null, string? status = null, bool? isUrgent = null, bool? isImportant = null, bool syncCalendar = false, CancellationToken ct = default) =>
         await http.GetFromJsonAsync<List<TaskItem>>(
             WithQuery("api/tasks", ("goalId", goalId?.ToString()), ("status", status),
-                ("isUrgent", isUrgent?.ToString().ToLowerInvariant()), ("isImportant", isImportant?.ToString().ToLowerInvariant())), ct) ?? [];
+                ("isUrgent", isUrgent?.ToString().ToLowerInvariant()), ("isImportant", isImportant?.ToString().ToLowerInvariant()),
+                ("syncCalendar", syncCalendar ? "true" : null)), ct) ?? [];
 
-    public Task<TaskItem?> GetTaskAsync(Guid id, CancellationToken ct = default) => http.GetFromJsonAsync<TaskItem>($"api/tasks/{id}", ct);
+    /// <summary>With syncCalendar the linked Outlook event is read first, so a time moved in Outlook shows up as ScheduledAt.</summary>
+    public Task<TaskItem?> GetTaskAsync(Guid id, bool syncCalendar = false, CancellationToken ct = default) =>
+        http.GetFromJsonAsync<TaskItem>(WithQuery($"api/tasks/{id}", ("syncCalendar", syncCalendar ? "true" : null)), ct);
+
+    public async Task<IReadOnlyList<CalendarEvent>> GetCalendarEventsAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct = default) =>
+        await http.GetFromJsonAsync<List<CalendarEvent>>(
+            WithQuery("api/calendar/events", ("from", from.ToString("o")), ("to", to.ToString("o"))), ct) ?? [];
 
     public Task<TaskItem?> CreateTaskAsync(TaskRequest request, CancellationToken ct = default) => SendAsync<TaskItem>(HttpMethod.Post, "api/tasks", request, ct);
 
