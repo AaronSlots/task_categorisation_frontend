@@ -1,0 +1,36 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #233344;
+  background: #f5f7f9;
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.status-bar-safe-area { padding-top: env(safe-area-inset-top); }
+.page { max-width: 1120px; margin: auto; padding: 48px 24px 64px; }
+.intro { max-width: 650px; margin-bottom: 48px; }
+.eyebrow { color: #285d78; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-size: .75rem; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.12; margin: 12px 0 16px; }
+h2 { font-size: 1.5rem; margin: 0; }
+h3 { font-size: 1.35rem; margin: 10px 0; }
+p { margin: 0; }
+.intro > p:last-child, .section-heading p { color: #536676; margin-top: 8px; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+.badge { color: #285d78; background: #e2eef2; border-radius: 999px; padding: 6px 12px; font-size: .8rem; white-space: nowrap; }
+.quadrants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.quadrant { background: white; border: 1px solid #dfe6eb; border-top: 4px solid; border-radius: 12px; padding: 24px; min-height: 180px; }
+.quadrant p:last-child { color: #536676; }
+.category { color: #536676; font-weight: 700; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+.do { border-top-color: #b4534d; }
+.schedule { border-top-color: #417d6b; }
+.delegate { border-top-color: #be843e; }
+.defer { border-top-color: #718198; }
+.notice { margin-top: 24px; padding: 16px; color: #4a5b6b; background: #eaf0f3; border-radius: 8px; }
+#blazor-error-ui { display: none; position: fixed; bottom: 0; width: 100%; padding: 12px; background: #fff3cd; color: #302500; z-index: 1000; }
+#blazor-error-ui .dismiss { cursor: pointer; float: right; }
+@media (max-width: 600px) {
+  .page { padding: 32px 16px 48px; }
+  .intro { margin-bottom: 32px; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .quadrants { grid-template-columns: 1fr; }
+}
